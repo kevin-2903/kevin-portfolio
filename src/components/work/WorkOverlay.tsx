@@ -6,39 +6,46 @@ import gsap from "gsap";
 import type { Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/store";
 import { useLenis } from "@/components/SmoothScroll";
-import ProjectShot from "./ProjectShot";
+import WorkStory from "./WorkStory";
 
 type Props = { item: Work; origin: { x: number; y: number }; onClose: () => void };
 
+/**
+ * A project's story over the home page. The opener pushed /work/[slug] onto
+ * the history, so closing always means going back; the overlay then animates
+ * out when the address changes. Back, Escape and the button all agree.
+ */
 export default function WorkOverlay({ item, origin, onClose }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const closing = useRef(false);
+  const leaving = useRef(false);
   const lenis = useLenis();
 
   const close = () => {
-    if (closing.current) return;
-    closing.current = true;
-    if (prefersReducedMotion() || !panel.current) return onClose();
-    gsap.to(panel.current, {
-      clipPath: `circle(0% at ${origin.x}px ${origin.y}px)`,
-      duration: 0.7,
-      ease: "power3.inOut",
-      onComplete: onClose,
-    });
+    if (leaving.current) return;
+    leaving.current = true;
+    history.back();
   };
 
   useEffect(() => {
+    const el = panel.current!;
     const prevFocus = document.activeElement as HTMLElement | null;
+    const prevTitle = document.title;
+    document.title = `${item.title} — Kevin B`;
     lenis?.stop();
     document.documentElement.style.overflow = "hidden";
-    closeBtn.current?.focus({ preventScroll: true });
-    if (panel.current) panel.current.scrollTop = 0;
 
-    const el = panel.current;
+    // Everything behind the dialog is out of reach for keyboard and screen readers.
+    const behind = Array.from(document.body.children).filter(
+      (n): n is HTMLElement => n instanceof HTMLElement && n !== el && !n.inert,
+    );
+    behind.forEach((n) => (n.inert = true));
+    closeBtn.current?.focus({ preventScroll: true });
+    el.scrollTop = 0;
+
     // A context so a re-run (React dev mode runs effects twice) starts clean.
     const ctx = gsap.context(() => {
-      if (!el || prefersReducedMotion()) return;
+      if (prefersReducedMotion()) return;
       // Mask transition: a circle grows out of the click point.
       gsap.fromTo(
         el,
@@ -52,12 +59,28 @@ export default function WorkOverlay({ item, origin, onClose }: Props) {
       );
     }, panel);
 
+    const onPop = () => {
+      if (location.pathname === `/work/${item.slug}`) return;
+      leaving.current = true;
+      if (prefersReducedMotion()) return onClose();
+      gsap.to(el, {
+        clipPath: `circle(0% at ${origin.x}px ${origin.y}px)`,
+        duration: 0.7,
+        ease: "power3.inOut",
+        overwrite: true,
+        onComplete: onClose,
+      });
+    };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("popstate", onPop);
     window.addEventListener("keydown", onKey);
     return () => {
       ctx.revert();
+      window.removeEventListener("popstate", onPop);
       window.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = "";
+      document.title = prevTitle;
+      behind.forEach((n) => (n.inert = false));
       lenis?.start();
       prevFocus?.focus({ preventScroll: true });
     };
@@ -75,72 +98,14 @@ export default function WorkOverlay({ item, origin, onClose }: Props) {
     >
       <div className="mx-auto flex min-h-full max-w-7xl flex-col px-5 pb-16 pt-6 md:px-10">
         <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]">
-          <span className="text-ink/50">
+          <span className="text-ink/70">
             {item.kicker} · {item.year}
           </span>
-          <button ref={closeBtn} onClick={close} className="btn btn-ink" data-cursor="Close">
+          <button ref={closeBtn} type="button" onClick={close} className="btn btn-ink" data-cursor="Close">
             Close <span aria-hidden>✕</span>
           </button>
         </div>
-
-        <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-[1.2fr_1fr] md:gap-16">
-          <div>
-            {item.status && (
-              <p data-in className="mb-4 font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
-                ● {item.status}
-              </p>
-            )}
-            <h3
-              id="work-title"
-              data-in
-              className="font-display text-[clamp(3rem,9vw,8.5rem)] font-black uppercase leading-[0.86] tracking-[-0.03em] [font-stretch:75%]"
-            >
-              {item.title}
-            </h3>
-            <p data-in className="mt-8 max-w-[48ch] text-lg leading-relaxed text-ink/80 md:text-xl">
-              {item.summary}
-            </p>
-
-            <ul className="mt-10 border-t border-ink/15">
-              {item.points.map((p) => (
-                <li key={p} data-in className="flex gap-4 border-b border-ink/15 py-4 text-base md:text-lg">
-                  <span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 bg-accent" />
-                  {p}
-                </li>
-              ))}
-            </ul>
-
-            <div data-in className="mt-8 flex flex-wrap gap-2">
-              {item.stack.map((s) => (
-                <span key={s} className="rounded-full border border-ink/25 px-3 py-1 font-mono text-xs uppercase tracking-[0.1em]">
-                  {s}
-                </span>
-              ))}
-            </div>
-
-            {item.link && (
-              <a
-                data-in
-                href={item.link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-ink mt-10 inline-flex"
-                data-cursor="Visit"
-              >
-                {item.link.label} <span aria-hidden>↗</span>
-              </a>
-            )}
-          </div>
-
-          <div data-in className="md:sticky md:top-10 md:self-start">
-            <div className="keep-dark relative aspect-[16/11] w-full overflow-hidden rounded-sm bg-ink text-paper">
-              <ProjectShot item={item} />
-            </div>
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50">
-              {item.shot.kind === "live" ? "Screenshot of the live site" : "Mockup with sample data · real screens on request"}
-            </p>
-          </div>
-        </div>
+        <WorkStory item={item} as="h2" titleId="work-title" />
       </div>
     </div>,
     document.body,

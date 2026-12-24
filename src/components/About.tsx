@@ -16,6 +16,12 @@ const notes = [
   ["Training", "B.E. Computer Science, 2025"],
 ];
 
+const scene = {
+  heading: "Int. A small studio in Chennai — night",
+  action:
+    "Two monitors glow. A render bar crawls. KEVIN, an AI engineer, watches a model turn a single dish photo into a finished ad, then opens the code that will let anyone on the team do the same.",
+};
+
 /**
  * The director's statement, written as a page of screenplay. The paper
  * opens out of the dark, then the page types itself as you read.
@@ -39,7 +45,7 @@ export default function About() {
         );
 
         // Typewriter: characters strike on in reading order, with a caret.
-        const split = SplitText.create("[data-type]", { type: "words, chars", aria: "auto" });
+        const split = SplitText.create("[data-type]", { type: "words, chars", aria: "none" });
         const caret = root.current!.querySelector<HTMLElement>("[data-caret]")!;
         gsap.set(split.chars, { opacity: 0 });
         ScrollTrigger.create({
@@ -71,24 +77,30 @@ export default function About() {
     <section ref={root} id="about" className="relative bg-ink">
       <div data-panel className="bg-paper px-5 py-24 text-ink md:px-10 md:py-36">
         <div className="mx-auto max-w-5xl">
-          <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-ink/50">
+          <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-ink/70">
             <span>Director&apos;s statement</span>
             <span>Page 1.</span>
           </div>
 
-          <div data-script className="screenplay relative mt-14 font-mono text-[15px] leading-[1.75] md:mt-20 md:text-lg">
+          {/* Read aloud as plain text; the typed version below is split into letters. */}
+          <div className="sr-only">
+            <p>{scene.heading}</p>
+            <p>{scene.action}</p>
+            <p>Kevin, to camera: {profile.manifesto}</p>
+          </div>
+
+          <div aria-hidden data-script className="screenplay relative mt-14 font-mono text-[15px] leading-[1.75] md:mt-20 md:text-lg">
             <span data-caret aria-hidden className="screenplay-caret" />
             <p data-type className="font-semibold uppercase">
-              Int. A small studio in Chennai — night
+              {scene.heading}
             </p>
             <p data-type className="mt-6 max-w-[60ch]">
-              Two monitors glow. A render bar crawls. KEVIN, an AI engineer, watches a model turn a single dish photo
-              into a finished ad, then opens the code that will let anyone on the team do the same.
+              {scene.action}
             </p>
             <p data-type className="mx-auto mt-10 w-fit uppercase">
               Kevin
             </p>
-            <p data-type className="mx-auto w-fit text-ink/60">
+            <p data-type className="mx-auto w-fit text-ink/70">
               (to camera)
             </p>
             <p data-type className="mx-auto mt-1 max-w-[38ch]">
@@ -102,7 +114,7 @@ export default function About() {
           <dl className="mt-20 grid gap-px overflow-hidden border border-ink/15 bg-ink/15 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
             {notes.map(([k, v]) => (
               <div key={k} className="bg-paper p-5 md:p-6">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/50">{k}</dt>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/70">{k}</dt>
                 <dd className="mt-2 text-base font-medium md:text-lg">{v}</dd>
               </div>
             ))}

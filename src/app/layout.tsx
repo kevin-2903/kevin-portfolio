@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import { siteUrl } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 import Cursor from "@/components/Cursor";
 import Nav from "@/components/Nav";
+import ChatProvider from "@/components/chat/ChatProvider";
+import KitChat from "@/components/chat/KitChat";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -26,10 +29,6 @@ const jetbrains = JetBrains_Mono({
 const title = "Kevin B — AI Engineer";
 const description =
   "Kevin B is an AI Engineer in Chennai building generative-AI pipelines, agent workflows and the full-stack products around them.";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -57,15 +56,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <a
-          href="#work"
+          href="#main"
           className="sr-only z-[200] rounded bg-accent px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
-          Skip to work
+          Skip to content
         </a>
         <SmoothScroll>
-          <Nav />
-          <main>{children}</main>
-          <Cursor />
+          <ChatProvider>
+            <Nav />
+            <main id="main" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+            <KitChat />
+            <Cursor />
+          </ChatProvider>
         </SmoothScroll>
         <div className="grain" aria-hidden />
       </body>

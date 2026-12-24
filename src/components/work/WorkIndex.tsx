@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { work, type Work } from "@/lib/content";
+import { prefersReducedMotion } from "@/lib/store";
 import { useLenis } from "@/components/SmoothScroll";
 import ProjectShot from "./ProjectShot";
 import WorkOverlay from "./WorkOverlay";
@@ -98,20 +100,12 @@ export default function WorkIndex() {
           // Three story beats, each paired with its line of copy.
           for (let b = 0; b < 3; b++) {
             const items = q(`[data-beat="${b}"]`);
-            const draws = items.filter((n: Element) => n.hasAttribute("data-draw")).concat(q(`[data-beat="${b}"] [data-draw]`));
             tl.fromTo(
               items,
               { autoAlpha: 0, y: 14, scale: 0.97 },
               { autoAlpha: 1, y: 0, scale: 1, stagger: 0.025, duration: 0.5 },
               b === 0 ? "<0.1" : "+=0.12",
             ).fromTo(q(`[data-beat-text="${b}"]`), { opacity: 0.28 }, { opacity: 1, duration: 0.3 }, "<");
-            if (draws.length) {
-              tl.fromTo(draws, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, "<");
-            }
-            if (b === 2) {
-              const head = q("[data-playhead]");
-              if (head.length) tl.fromTo(head, { left: "calc(1.5rem + 12px)" }, { left: "100%", duration: 0.9, ease: "none" }, "<");
-            }
           }
           tl.addLabel(`scene${i}`).to({}, { duration: 0.7 }); // hold
         });
@@ -139,7 +133,7 @@ export default function WorkIndex() {
             sceneTimes.forEach((st, i) => t >= st - 0.01 && (idx = i));
             if (idx !== current) {
               current = idx;
-              if (nameEl) nameEl.textContent = `${pad(idx + 1)} / ${pad(scenes.length)} · ${work[idx].title}`;
+              if (nameEl) nameEl.textContent = `${pad(idx + 1)} / ${pad(scenes.length)}`;
               ticks.forEach((tk, i) => tk.toggleAttribute("data-active", i === idx));
             }
           },
@@ -157,11 +151,30 @@ export default function WorkIndex() {
     { scope: root },
   );
 
+  // The story opens over the reel, but it has its own address: a plain click
+  // pushes it, and any other click (new tab, copy link) just uses the link.
+  const openStory = (e: React.MouseEvent, item: Work) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.history.pushState(null, "", `/work/${item.slug}`);
+    setOpen({ item, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 });
+  };
+
+  // Going forward again reopens the story.
+  useEffect(() => {
+    const onPop = () => {
+      const item = work.find((w) => location.pathname === `/work/${w.slug}`);
+      if (item) setOpen((cur) => (cur?.item === item ? cur : { item, x: innerWidth / 2, y: innerHeight / 2 }));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const jumpTo = (i: number) => {
     const st = triggerRef.current;
     const anim = st?.animation as gsap.core.Timeline | undefined;
     if (!st || !anim) {
-      document.getElementById(`scene-${work[i].slug}`)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(`scene-${work[i].slug}`)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
       return;
     }
     const y = st.start + (st.end - st.start) * (anim.labels[`scene${i}`] / anim.duration());
@@ -181,17 +194,14 @@ export default function WorkIndex() {
           Selected Work
         </h2>
         <p data-reel-sub className="mt-8 max-w-[44ch] text-base text-paper/60 md:text-lg">
-          Four builds from Boxes and Tales and two personal projects, each told as a short story. Client work is
+          Four builds from Boxes and Tales, a personal project and a team project, each told as a short story. Client work is
           described, never shown.
         </p>
       </div>
 
       {/* The stage */}
       <div ref={stage} className="reel relative">
-        <div className="reel-bar reel-bar-top">
-          <span>KB · Selected work</span>
-          <span data-scene-name>01 / 06 · {work[0].title}</span>
-        </div>
+        <div aria-hidden className="reel-bar reel-bar-top" />
 
         <div className="reel-scenes">
           {work.map((item, i) => (
@@ -225,23 +235,26 @@ export default function WorkIndex() {
                 <p data-fade className="mt-5 max-w-[30ch] text-xl leading-snug text-paper/85 md:text-2xl">
                   {item.logline}
                 </p>
-                <ol data-fade className="mt-8 space-y-3 border-l border-line pl-5">
+                <ol data-fade className="mt-8 space-y-3">
                   {item.beats.map((b, k) => (
-                    <li key={k} data-beat-text={k} className="relative text-[15px] text-paper">
-                      <span className="absolute -left-[23px] top-[0.55em] h-[5px] w-[5px] rounded-full bg-accent" />
+                    <li key={k} data-beat-text={k} className="flex items-center gap-3 text-[15px] text-paper">
+                      <span aria-hidden className="beat-num">
+                        {k + 1}
+                      </span>
                       {b}
                     </li>
                   ))}
                 </ol>
                 <div data-fade className="mt-8 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
+                  <Link
+                    href={`/work/${item.slug}`}
+                    prefetch={false}
                     className="btn btn-ghost"
                     data-cursor="Story"
-                    onClick={(e) => setOpen({ item, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 })}
+                    onClick={(e) => openStory(e, item)}
                   >
                     Read the full story
-                  </button>
+                  </Link>
                   {item.link && (
                     <a href={item.link.href} target="_blank" rel="noreferrer" className="link-underline font-mono text-xs uppercase tracking-[0.14em]">
                       {item.link.label} ↗
@@ -277,7 +290,9 @@ export default function WorkIndex() {
               ))}
             </div>
           </div>
-          <span>24 fps · scroll</span>
+          <span data-scene-name className="tabular-nums">
+            01 / {pad(work.length)}
+          </span>
         </div>
       </div>
 

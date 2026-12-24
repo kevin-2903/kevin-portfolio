@@ -6,9 +6,9 @@ import { scrollToTarget, useLenis } from "@/components/SmoothScroll";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const items = [
-  { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Work", target: "#work" },
+  { label: "About", target: "#about" },
+  { label: "Contact", target: "#contact" },
 ];
 
 function useClock() {
@@ -31,18 +31,21 @@ export default function Nav() {
   const lenis = useLenis();
   const time = useClock();
 
-  const go = (e: React.MouseEvent, href: string) => {
+  // On the home page, scroll there. On a project page, let the link load home.
+  const go = (e: React.MouseEvent, target: string) => {
+    if (!document.querySelector(target)) return;
     e.preventDefault();
-    scrollToTarget(lenis, href);
+    scrollToTarget(lenis, target);
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
-      <nav aria-label="Main" className="flex items-center justify-between px-5 py-5 md:px-10">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink text-paper">
+      <nav aria-label="Main" className="flex h-[59px] items-center justify-between px-5 md:px-10">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- from a project page, load home afresh so its pinned scenes measure correctly */}
         <a
-          href="#top"
+          href="/#top"
           onClick={(e) => go(e, "#top")}
-          className="pointer-events-auto font-display text-lg font-black uppercase tracking-tight [font-stretch:112%]"
+          className="font-display text-lg font-black uppercase tracking-tight [font-stretch:112%]"
           data-cursor="Top"
         >
           KB<span className="text-accent">.</span>
@@ -52,10 +55,10 @@ export default function Nav() {
           Chennai {time && <>· {time} IST</>}
         </span>
 
-        <ul className="pointer-events-auto flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] md:gap-7 md:text-xs">
+        <ul className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] md:gap-7 md:text-xs">
           {items.map((it) => (
-            <li key={it.href} className={it.label === "About" ? "hidden sm:block" : ""}>
-              <a href={it.href} onClick={(e) => go(e, it.href)} className="nav-link">
+            <li key={it.target} className={it.label === "About" ? "hidden sm:block" : ""}>
+              <a href={`/${it.target}`} onClick={(e) => go(e, it.target)} className="nav-link">
                 {it.label}
               </a>
             </li>

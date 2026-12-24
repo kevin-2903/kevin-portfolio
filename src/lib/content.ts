@@ -28,8 +28,6 @@ export type Work = {
   points: string[];
   stack: string[];
   link?: { label: string; href: string };
-  // Two accent colours for the project.
-  hue: [string, string];
   // The screen shown in the reel. Mockups use sample data; no client screens.
   shot: { src: string; alt: string; kind: "mockup" | "live"; spots: [[number, number], [number, number], [number, number]] };
 };
@@ -42,7 +40,7 @@ export const work: Work[] = [
     year: "2026",
     status: "In progress",
     summary:
-      "A self-built scheduling platform so a small team can plan and publish content for many brands from one calendar, on the platforms' official APIs.",
+      "A self-built scheduling platform so a small team can plan content for many brands from one calendar. Publishing through the platforms' official APIs is the next stage.",
     logline: "Many brands, one calendar, every platform.",
     beats: ["Plan the month on a calendar", "Drop media straight onto a date", "Publish everywhere (next stage)"],
     points: [
@@ -53,7 +51,6 @@ export const work: Work[] = [
       "Publishing to Facebook, Instagram, LinkedIn and X is the next stage",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Cloudflare R2", "GitHub Actions"],
-    hue: ["#ff4f1f", "#2a0c04"],
     shot: { src: "/work/scheduler.webp", alt: "Mockup of the scheduler: a month calendar of posts for several brands, with a new-post drawer for dropping media and choosing platforms", kind: "mockup", spots: [[42, 52], [86, 27], [86, 52]] },
   },
   {
@@ -72,7 +69,6 @@ export const work: Work[] = [
       "Team directory and a Ctrl+K search palette",
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Vercel"],
-    hue: ["#d9d6cc", "#1b2a3a"],
     shot: { src: "/work/intranet.webp", alt: "Mockup of the intranet: Ctrl K search for training, shared AI skill cards and an admin review queue", kind: "mockup", spots: [[44, 22], [38, 58], [86, 24]] },
   },
   {
@@ -91,7 +87,6 @@ export const work: Work[] = [
       "Packaged as repeatable Claude Code skills for the team",
     ],
     stack: ["Generative AI", "Higgsfield", "Prompt Engineering", "Claude Code"],
-    hue: ["#ffb347", "#3a1206"],
     shot: { src: "/work/genai-video.webp", alt: "Mockup of the food-film pipeline: one source dish photo, four generated shots and the cut 15-second ad", kind: "mockup", spots: [[30, 60], [72, 30], [56, 76]] },
   },
   {
@@ -109,7 +104,6 @@ export const work: Work[] = [
       "Remotion motion graphics for looping screen content",
     ],
     stack: ["MCP", "Python", "DaVinci Resolve", "Remotion", "React"],
-    hue: ["#9be15d", "#07210f"],
     shot: { src: "/work/resolve-autopilot.webp", alt: "Mockup of the editing autopilot: a reel timeline being rebuilt per dish, with an agent log and finished reels", kind: "mockup", spots: [[84, 63], [80, 22], [84, 36]] },
   },
   {
@@ -124,22 +118,20 @@ export const work: Work[] = [
     points: ["Real-time expense tracking", "Intelligent budget insights", "Deployed on Vercel"],
     stack: ["React", "Next.js", "Firebase", "Python"],
     link: { label: "Live app", href: "https://ai-finance-assistant-b6pz.vercel.app/" },
-    hue: ["#7aa2ff", "#0b1230"],
     shot: { src: "/work/nidzo.webp", alt: "Screenshot of the live NIDZO site: an AI finance assistant with a financial summary of income, expenses and savings", kind: "live", spots: [[17, 49], [74, 37], [72, 90]] },
   },
   {
     slug: "iargo",
     title: "IARGO",
-    kicker: "Flight booking",
+    kicker: "Team project",
     year: "2024",
     summary:
-      "A full-stack flight booking app: search, book and manage trips, with secure authentication.",
+      "A full-stack flight booking app, built as a team project. My part was the front end.",
     logline: "From search to seat, in one flow.",
     beats: ["Search flights", "Book a seat", "Manage the trip"],
-    points: ["Flight search and booking", "Booking management", "Secure authentication"],
+    points: ["Flight search and booking", "Booking management", "Built by a team of five on the MERN stack"],
     stack: ["MongoDB", "Express", "React", "Node.js"],
     link: { label: "Source", href: "https://github.com/kevin-2903/Flight-Booking-App" },
-    hue: ["#e8e8e8", "#202020"],
     shot: { src: "/work/iargo.webp", alt: "Mockup of IARGO: a flight search from Chennai to New Delhi, results, a seat map and a boarding pass", kind: "mockup", spots: [[46, 29], [80, 52], [82, 86]] },
   },
 ];

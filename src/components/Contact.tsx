@@ -17,7 +17,7 @@ const credits: [string, string][] = [
   ["Generative pipelines", "Higgsfield · Claude Code · MCP"],
   ["Edit & automation", "DaVinci Resolve · Python · Remotion"],
   ["Products", "Next.js · TypeScript · Supabase"],
-  ["Motion", "GSAP · Lenis · Three.js"],
+  ["Motion", "GSAP · Lenis"],
   ["Shot on location", profile.location],
   ["Special thanks", "You, for watching"],
 ];
@@ -116,7 +116,7 @@ export default function Contact() {
             <dl className="space-y-9">
               {credits.map(([k, v]) => (
                 <div key={k} className="grid grid-cols-2 gap-6 md:gap-10">
-                  <dt className="text-right font-mono text-[11px] uppercase leading-7 tracking-[0.22em] text-paper/45">{k}</dt>
+                  <dt className="text-right font-mono text-[11px] uppercase leading-7 tracking-[0.22em] text-paper/65">{k}</dt>
                   <dd className="font-display text-xl font-light uppercase tracking-[0.06em] [font-stretch:75%] md:text-3xl">{v}</dd>
                 </div>
               ))}

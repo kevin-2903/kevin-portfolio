@@ -63,7 +63,7 @@ export default function TwistBand() {
       <div aria-hidden className="intertitle-frame">
         <span className="intertitle-tag">Intertitle</span>
       </div>
-      <p className="mb-6 font-display text-2xl font-extralight uppercase tracking-[0.35em] text-paper/70 [font-stretch:62.5%] md:mb-10 md:text-4xl">
+      <p className="mb-6 font-display text-xl font-extralight uppercase tracking-[0.25em] text-paper/70 [font-stretch:62.5%] md:mb-10 md:text-4xl md:tracking-[0.35em]">
         In which Kevin builds
       </p>
 

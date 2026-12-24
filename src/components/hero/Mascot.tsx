@@ -13,7 +13,7 @@ import { prefersReducedMotion } from "@/lib/store";
 const TIPS = [
   "Hi, I'm Kit! I just built this page for Kevin.",
   "Scroll down to roll the reel. Six projects, one scene each. ↓",
-  "In a hurry? Ask me below: try “work” or “contact”.",
+  "Got a question about Kevin? Ask me below. I'm an AI, and I read the résumé.",
   "Hiring for AI? The end credits have Kevin's email. ✉",
 ];
 
