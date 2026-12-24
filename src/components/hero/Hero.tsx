@@ -8,7 +8,7 @@ import { profile } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/store";
 import { scrollToTarget, useLenis } from "@/components/SmoothScroll";
 import { useChat } from "@/components/chat/ChatProvider";
-import { MAX_QUESTION } from "@/lib/chat";
+import { MAX_QUESTION } from "@/lib/guide";
 import Mascot from "./Mascot";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -30,7 +30,7 @@ const LOG = [
 const COLS = 12;
 const BUILD_DELAY = 0.15;
 
-// Shortcuts under the question box. They go straight there, without asking the model.
+// Shortcuts under the question box. They go straight there, without opening the chat.
 const SHORTCUTS: { label: string; target?: string; say: string }[] = [
   { label: "work", target: "#work", say: "Rolling to the selected work" },
   { label: "experience", target: "#experience", say: "Heading to the darkroom (experience)" },
@@ -249,7 +249,7 @@ export default function Hero() {
               onSubmit={(e) => {
                 e.preventDefault();
                 chat.show();
-                if (!q.trim() || chat.busy) return;
+                if (!q.trim()) return;
                 chat.ask(q);
                 setQ("");
               }}

@@ -41,25 +41,29 @@ export default function WorkIndex() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Opening title card: letters close in from wide tracking.
+      // Opening title card: letters close in from a wide spread. They move with
+      // transforms and the words stay whole, so the line never re-wraps.
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const split = SplitText.create("[data-reel-title]", { type: "chars", aria: "auto" });
+        const title = root.current!.querySelector<HTMLElement>("[data-reel-title]")!;
+        const split = SplitText.create(title, { type: "words,chars", aria: "auto" });
+        const middle = (split.chars.length - 1) / 2;
         gsap.fromTo(
           split.chars,
-          { opacity: 0, yPercent: 40, letterSpacing: "0.4em" },
+          { opacity: 0, yPercent: 40, x: (i) => (i - middle) * parseFloat(getComputedStyle(title).fontSize) * 0.12 },
           {
             opacity: 1,
             yPercent: 0,
-            letterSpacing: "0em",
+            x: 0,
             stagger: { each: 0.03, from: "center" },
             ease: "power2.out",
-            scrollTrigger: { trigger: "[data-reel-intro]", start: "top 75%", end: "center 45%", scrub: 0.8 },
+            scrollTrigger: { trigger: title, start: "top 95%", end: "center 55%", scrub: 0.6 },
           },
         );
+        // Done by the time the card fills the screen, which is where the Work link lands.
         gsap.fromTo(
           "[data-reel-sub]",
           { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, scrollTrigger: { trigger: "[data-reel-intro]", start: "top 40%", end: "center 30%", scrub: true } },
+          { opacity: 1, y: 0, scrollTrigger: { trigger: "[data-reel-intro]", start: "top 30%", end: "top 5%", scrub: true } },
         );
         return () => split.revert();
       });

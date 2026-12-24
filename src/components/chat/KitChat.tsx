@@ -2,14 +2,13 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { scrollToTarget, useLenis } from "@/components/SmoothScroll";
-import { allowedLinks, MAX_QUESTION } from "@/lib/chat";
+import { MAX_QUESTION, suggestions } from "@/lib/guide";
 import { useChat } from "./ChatProvider";
 import KitFace from "./KitFace";
 
-const STARTERS = ["What has Kevin built with AI agents?", "Which projects are live?", "What does Kevin do now?"];
 const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 
-/** Kit's text, with links only where they lead somewhere we know. */
+/** Kit's text, with its links made clickable. */
 function Reply({ text, onSection }: { text: string; onSection: (e: React.MouseEvent, target: string) => void }) {
   const out: React.ReactNode[] = [];
   let at = 0;
@@ -17,8 +16,7 @@ function Reply({ text, onSection }: { text: string; onSection: (e: React.MouseEv
     const [whole, label, href] = m;
     out.push(text.slice(at, m.index));
     at = m.index + whole.length;
-    if (!allowedLinks.has(href)) out.push(label);
-    else if (href.startsWith("#"))
+    if (href.startsWith("#"))
       out.push(
         <a href={`/${href}`} onClick={(e) => onSection(e, href)} className="chat-link">
           {label}
@@ -37,13 +35,14 @@ function Reply({ text, onSection }: { text: string; onSection: (e: React.MouseEv
 
 /** The chat window, and the button that keeps Kit within reach once the hero has scrolled away. */
 export default function KitChat() {
-  const { open, busy, lines, show, hide, ask, clear } = useChat();
+  const { open, lines, show, hide, ask, clear } = useChat();
   const lenis = useLenis();
   const [q, setQ] = useState("");
   const [showLauncher, setShowLauncher] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const last = lines.at(-1);
+  const next = suggestions(lines.map((l) => l.text));
 
   // On phones, focusing the field would throw up the keyboard over the answer.
   const settleFocus = () => {
@@ -71,7 +70,7 @@ export default function KitChat() {
 
   useEffect(() => {
     if (open && log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [open, lines, busy]);
+  }, [open, lines]);
 
   const onSection = (e: React.MouseEvent, target: string) => {
     if (!document.querySelector(target)) return;
@@ -111,7 +110,7 @@ export default function KitChat() {
           <KitFace className="h-9 w-10 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-medium leading-tight">Kit</p>
-            <p className="text-xs text-paper/70">AI guide to Kevin&apos;s work</p>
+            <p className="text-xs text-paper/70">Guide to Kevin&apos;s work</p>
           </div>
           {lines.length > 0 && (
             <button
@@ -120,7 +119,8 @@ export default function KitChat() {
                 clear();
                 settleFocus();
               }}
-              className="p-2 text-xs text-paper/70 hover:text-paper">
+              className="p-2 text-xs text-paper/70 hover:text-paper"
+            >
               Clear
             </button>
           )}
@@ -130,45 +130,39 @@ export default function KitChat() {
         </div>
 
         <div ref={log} tabIndex={0} aria-label="Conversation" role="group" className="chat-log flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 text-[15px] leading-relaxed">
-          <p className="chat-line chat-kit">Hi, I&apos;m Kit. Ask me anything about Kevin&apos;s projects, skills or experience.</p>
+          <p className="chat-line chat-kit">Hi, I&apos;m Kit. Ask me about Kevin&apos;s projects, skills or experience.</p>
           {lines.map((l) => (
-            <p key={l.id} className={`chat-line ${l.role === "user" ? "chat-you" : "chat-kit"}`}>
-              <span className="sr-only">{l.role === "user" ? "You: " : "Kit: "}</span>
-              {l.role === "user" ? l.text : <Reply text={l.text} onSection={onSection} />}
+            <p key={l.id} className={`chat-line ${l.from === "visitor" ? "chat-you" : "chat-kit"}`}>
+              <span className="sr-only">{l.from === "visitor" ? "You: " : "Kit: "}</span>
+              {l.from === "visitor" ? l.text : <Reply text={l.text} onSection={onSection} />}
             </p>
           ))}
-          {busy && last?.role === "user" && (
-            <p className="chat-line chat-kit text-paper/70">Thinking…</p>
-          )}
-          {lines.length === 0 && (
-            <div className="flex flex-col items-start gap-2 pt-1">
-              {STARTERS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    ask(s);
-                    settleFocus();
-                  }}
-                  className="rounded-full border border-line px-3 py-1.5 text-left text-sm text-paper/80 transition-colors hover:border-accent hover:text-paper"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-col items-start gap-2 pt-1">
+            {next.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => {
+                  ask(s);
+                  settleFocus();
+                }}
+                className="rounded-full border border-line px-3 py-1.5 text-left text-sm text-paper/80 transition-colors hover:border-accent hover:text-paper"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Read out finished replies once, not every word as it arrives. */}
         <p aria-live="polite" className="sr-only">
-          {open && !busy && last?.role === "assistant" ? last.text.replace(LINK, "$1") : ""}
+          {open && last && <span key={last.id}>{last.text.replace(LINK, "$1")}</span>}
         </p>
 
         <form
           className="border-t border-line px-4 pb-3 pt-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (busy || !q.trim()) return;
+            if (!q.trim()) return;
             ask(q);
             setQ("");
           }}
@@ -186,11 +180,11 @@ export default function KitChat() {
               enterKeyHint="send"
               className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-paper outline-none placeholder:text-mute"
             />
-            <button type="submit" aria-disabled={busy} className="-mr-1 p-2 text-sm font-medium text-paper aria-disabled:opacity-50">
+            <button type="submit" className="-mr-1 p-2 text-sm font-medium text-paper">
               Send
             </button>
           </div>
-          <p className="mt-2 text-xs text-paper/70">Kit is an AI and can be wrong. Please don&apos;t share private details.</p>
+          <p className="mt-2 text-xs text-paper/70">Kit gives set answers, not AI ones. Nothing you type is sent anywhere.</p>
         </form>
       </div>
     </>
